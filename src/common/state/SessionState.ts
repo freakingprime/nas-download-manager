@@ -24,6 +24,9 @@ export interface SessionState extends TaskState {
   // Every task seen finished this session. Undefined means we haven't yet seen a task list this
   // session, so there's nothing to compare against to decide which completions are new.
   finishedTaskIds?: string[];
+  // Set when Chrome's MV3 service worker hits a NetworkError (e.g., self-signed HTTPS certificate
+  // after SW idle) and the offscreen document fallback succeeds, so subsequent wakes use offscreen.
+  preferOffscreenFetch?: boolean;
 }
 
 // This means that we don't have to be careful about loading the zero state before anything is written.

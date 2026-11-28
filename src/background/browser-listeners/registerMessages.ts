@@ -1,6 +1,7 @@
 import { getErrorForConnectionFailure, getErrorForFailedResponse } from "../../common/apis/errors";
 import { Message, MessageResponse, Result } from "../../common/apis/messages";
 import { ClientRequestResult, SynologyClient } from "../../common/apis/synology";
+import { isOffscreenFetchRequest } from "../../common/apis/synology/offscreenProtocol";
 import { SessionState } from "../../common/state";
 import type { DiscriminateUnion } from "../../common/types";
 import { addDownloadTasksAndFetch, clearCachedTasks, fetchTasks } from "../actions";
@@ -109,7 +110,9 @@ function messageHandlers(client: SynologyClient): MessageHandlers {
 export function registerMessages() {
   const handlers = messageHandlers(singleton);
   browser.runtime.onMessage.addListener((m) => {
-    if (Message.is(m)) {
+    if (isOffscreenFetchRequest(m)) {
+      return undefined;
+    } else if (Message.is(m)) {
       return handlers[m.type](m as any);
     } else {
       console.error("received unhandleable message", m);

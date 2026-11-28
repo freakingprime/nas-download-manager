@@ -166,12 +166,12 @@ export const LoginFailure = {
       switch (failure.type) {
         case "missing-config":
         case "probable-wrong-protocol":
-        case "probable-wrong-url-or-no-connection-or-cert-error":
         case "missing-host-permission":
         case "internal-error":
-        case "unknown":
           return true;
+        case "probable-wrong-url-or-no-connection-or-cert-error":
         case "timeout":
+        case "unknown":
           return false;
       }
     } else {
@@ -380,11 +380,15 @@ export class SynologyClient {
         // `await`s in this block aren't necessary to adhere to the type signature, but it changes
         // who's responsible for handling the errors. Currently, errors unhandled by lower levels
         // are bubbled up to this outermost `catch`.
-        const auth =
-          (await this.getStoredAuth(loginCacheKey)) ?? toLoginResult(await this.maybeLogIn(login));
+        const storedAuth = await this.getStoredAuth(loginCacheKey);
+        const auth = storedAuth ?? toLoginResult(await this.maybeLogIn(login));
 
         if (!SynologyLoginResult.isLoggedIn(auth)) {
-          if (shouldRetryTransientFailures && !LoginFailure.requiresUserIntervention(auth)) {
+          if (
+            storedAuth != null &&
+            shouldRetryTransientFailures &&
+            !LoginFailure.requiresUserIntervention(auth)
+          ) {
             await this.clearAuth(loginCacheKey);
             return await wrappedFunction(options, false);
           } else {

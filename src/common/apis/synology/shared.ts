@@ -10,6 +10,18 @@ export class BadResponseError extends Error {
 export class TimeoutError extends Error {}
 export class NetworkError extends Error {}
 
+export interface FetchFallback {
+  isPreferred(): Promise<boolean>;
+  markPreferred(): Promise<void>;
+  fetchJson(url: string, init: RequestInit, timeoutMs: number): Promise<unknown>;
+}
+
+let fetchFallback: FetchFallback | undefined;
+
+export function setFetchFallback(fallback: FetchFallback | undefined): void {
+  fetchFallback = fallback;
+}
+
 export const SessionName = {
   DownloadStation: "DownloadStation" as const,
   FileStation: "FileStation" as const,
@@ -69,16 +81,16 @@ export interface ApiRequest {
 
 const DEFAULT_TIMEOUT = 60000;
 
-async function fetchWithErrorHandling(
+async function fetchNativeWithErrorHandling(
   url: string,
   init: RequestInit,
-  timeout: number | undefined,
+  timeoutMs: number,
   meta: ResponseMeta,
 ): Promise<unknown> {
   const abortController = new AbortController();
   const timeoutTimer = setTimeout(() => {
     abortController.abort();
-  }, timeout ?? DEFAULT_TIMEOUT);
+  }, timeoutMs);
 
   try {
     const response = await fetch(url, {
@@ -108,6 +120,44 @@ async function fetchWithErrorHandling(
     }
   } finally {
     clearTimeout(timeoutTimer);
+  }
+}
+
+async function fetchWithErrorHandling(
+  url: string,
+  init: RequestInit,
+  timeout: number | undefined,
+  meta: ResponseMeta,
+): Promise<unknown> {
+  const timeoutMs = timeout ?? DEFAULT_TIMEOUT;
+  const fallback = fetchFallback;
+
+  if (fallback == null) {
+    return fetchNativeWithErrorHandling(url, init, timeoutMs, meta);
+  }
+
+  if (await fallback.isPreferred()) {
+    return {
+      ...((await fallback.fetchJson(url, init, timeoutMs)) as object),
+      meta,
+    };
+  }
+
+  try {
+    return await fetchNativeWithErrorHandling(url, init, timeoutMs, meta);
+  } catch (e) {
+    if (e instanceof NetworkError) {
+      // In Chrome MV3, service worker fetch() drops browser-tab self-signed certificate exceptions
+      // once the worker goes idle (Chromium issue 40869181). Retry through an offscreen document
+      // so the request executes in a regular document network context.
+      const data = await fallback.fetchJson(url, init, timeoutMs);
+      await fallback.markPreferred();
+      return {
+        ...(data as object),
+        meta,
+      };
+    }
+    throw e;
   }
 }
 

@@ -13,10 +13,12 @@ import { registerContextMenus } from "./browser-listeners/registerContextMenus";
 import { registerMessages } from "./browser-listeners/registerMessages";
 import { registerRuntimeInstalled } from "./browser-listeners/registerRuntimeInstalled";
 import { singleton } from "./clientSingleton";
+import { registerOffscreenFetchFallback } from "./offscreenFetch";
 import { notifyForCompletedDownloads } from "./state-listeners/notifyForCompletedDownloads";
 import { updateBackgroundPollAlarm } from "./state-listeners/updateBackgroundPollAlarm";
 import { updateBadge } from "./state-listeners/updateBadge";
 
+registerOffscreenFetchFallback();
 registerAlarms();
 registerContextMenus();
 registerMessages();

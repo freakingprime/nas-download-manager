@@ -5,6 +5,9 @@ module.exports = {
   silent: true, // For console output.
   setupFiles: ["<rootDir>/test/setup.ts"],
   setupFilesAfterEnv: ["jest-extended/all"],
+  moduleNameMapper: {
+    "^url:.*$": "<rootDir>/test/__mocks__/urlMock.ts",
+  },
   transform: {
     "^.+\\.tsx?$": [
       "ts-jest",

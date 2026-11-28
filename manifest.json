@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NAS Download Manager (for Synology)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "__MSG_Add_and_manage_Download_Station_tasks_on_your_Synology_DiskStation__",
   "default_locale": "en",
   "browser_specific_settings": {
@@ -19,7 +19,7 @@
     "scripts": ["src/background/index.ts"],
     "type": "module"
   },
-  "permissions": ["alarms", "contextMenus", "storage", "notifications"],
+  "permissions": ["alarms", "contextMenus", "storage", "notifications", "offscreen"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "content_scripts": [
     {

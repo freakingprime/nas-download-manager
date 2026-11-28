@@ -6,8 +6,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-const ENTRY_POINTS = ["background", "content", "popup", "settings"];
-const NON_REACT_ENTRY_POINTS = ["background", "content"];
+const ENTRY_POINTS = ["background", "content", "offscreen", "popup", "settings"];
+const NON_REACT_ENTRY_POINTS = ["background", "content", "offscreen"];
 const REACT_COMMON = ["components", "hooks"];
 
 export default tseslint.config(
